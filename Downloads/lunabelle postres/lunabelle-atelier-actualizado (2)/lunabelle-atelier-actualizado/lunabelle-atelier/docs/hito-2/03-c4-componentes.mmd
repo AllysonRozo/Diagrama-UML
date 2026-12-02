@@ -1,0 +1,19 @@
+flowchart TB
+    request["Cliente HTTP<br/>JSON"] --> controller["PedidoController<br/>POST /api/pedidos<br/>PUT /api/pedidos/{id}/confirmar"]
+    controller --> service["PedidoService<br/>Reglas de negocio, validaciones,<br/>cálculos y confirmación"]
+    controller -.-> handler["GlobalExceptionHandler<br/>Mapeo centralizado de errores"]
+    service --> pedidoRepo["PedidoRepository<br/>JpaRepository + consulta de pedidos activos"]
+    service --> horarioRepo["HorarioEntregaRepository<br/>JpaRepository"]
+    pedidoRepo --> db[("Base de datos relacional")]
+    horarioRepo --> db
+    service --> publisher["ApplicationEventPublisher"]
+    publisher --> event["PedidoConfirmadoEvent<br/>Evento de dominio publicado<br/>al confirmar un pedido"]
+
+    classDef controller fill:#d9a2b0,color:#38252b,stroke:#956b76;
+    classDef service fill:#f4e4e8,color:#38252b,stroke:#956b76;
+    classDef repository fill:#e8d9bd,color:#352b17,stroke:#92763c;
+    classDef infra fill:#e8e8e8,color:#333,stroke:#888;
+    class controller,handler controller;
+    class service service;
+    class pedidoRepo,horarioRepo repository;
+    class db,publisher,event infra;

@@ -1,0 +1,65 @@
+classDiagram
+    direction TB
+    class Pedido {
+      -Long id
+      -String cliente
+      -LocalDate fecha
+      -String estado
+      -BigDecimal total
+      -BigDecimal anticipo
+      -LocalDateTime fechaHoraEntrega
+      -HorarioEntrega horarioEntrega
+      -List~DetallePedido~ detalles
+      +Pedido()
+      +Pedido(String, LocalDate, String, BigDecimal, List)
+      +getId() Long
+      +getCliente() String
+      +getFecha() LocalDate
+      +getEstado() String
+      +getTotal() BigDecimal
+      +getAnticipo() BigDecimal
+      +getFechaHoraEntrega() LocalDateTime
+      +getHorarioEntrega() HorarioEntrega
+      +getDetalles() List
+    }
+    class DetallePedido {
+      -Long id
+      -String nombreProducto
+      -Integer cantidad
+      -BigDecimal precioUnitario
+      +DetallePedido()
+      +DetallePedido(String, Integer, BigDecimal)
+      +getId() Long
+      +getNombreProducto() String
+      +getCantidad() Integer
+      +getPrecioUnitario() BigDecimal
+    }
+    class HorarioEntrega {
+      -Long id
+      -LocalDateTime fechaHora
+      -boolean activo
+      +HorarioEntrega()
+      +HorarioEntrega(LocalDateTime, boolean)
+      +getId() Long
+      +getFechaHora() LocalDateTime
+      +isActivo() boolean
+    }
+    class Producto {
+      -Long id
+      -String nombre
+      -String descripcion
+      -BigDecimal precio
+      -Integer stock
+      +Producto()
+      +Producto(String, String, BigDecimal, Integer)
+      +getId() Long
+      +getNombre() String
+      +getDescripcion() String
+      +getPrecio() BigDecimal
+      +getStock() Integer
+    }
+    Pedido "1" *-- "0..*" DetallePedido : contiene
+    HorarioEntrega "0..1" <-- "0..*" Pedido : asignado a
+    note for Pedido "estado se almacena como String en la implementación actual; no como Enum."
+    note for DetallePedido "No tiene relación JPA directa con Producto; conserva nombre y precio unitario."
+    note for Producto "Entidad independiente del flujo de pedido actual."

@@ -1,0 +1,34 @@
+@startuml
+ title Lunabelle Atelier - Diagrama de despliegue
+ skinparam shadowing false
+ skinparam defaultFontName Arial
+ skinparam nodesep 45
+ skinparam ranksep 45
+
+ node "Dispositivo del usuario" as userDevice {
+   artifact "Navegador web" as browser
+   artifact "Prototipo de interfaz Figma" as figma
+ }
+
+ node "Servidor de aplicación (despliegue propuesto)" as appServer {
+   node "Backend Java" as backend {
+     artifact "lunabelle-atelier.jar\nSpring Boot 4 / API REST" as jar
+   }
+ }
+
+ database "H2\nBase de datos actual\nDesarrollo y pruebas" as h2
+ database "PostgreSQL\nBase de datos propuesta\nProducción" as postgres
+
+ browser --> jar : HTTP / JSON\nAPI REST (integración futura)
+ figma ..> browser : Prototipo visual actual
+ jar --> h2 : JPA / Hibernate
+ jar ..> postgres : JPA / Hibernate\nConfiguración de producción propuesta
+
+ note right of appServer
+   El backend Spring Boot sí está implementado.
+   El prototipo Figma representa las pantallas.
+   La publicación en servidor y PostgreSQL
+   son escenarios de despliegue propuestos,
+   no infraestructura actualmente desplegada.
+ end note
+@enduml

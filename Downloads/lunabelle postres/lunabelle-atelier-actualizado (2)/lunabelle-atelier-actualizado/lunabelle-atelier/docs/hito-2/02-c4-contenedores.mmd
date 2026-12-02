@@ -1,0 +1,20 @@
+flowchart TB
+    cliente["Cliente / Administrador"]
+    navegador["Navegador web<br/>Prototipo de interfaz en Figma<br/>(frontend web de referencia)"]
+    api["Backend REST<br/>Java + Spring Boot 4<br/>Controladores, servicios y repositorios"]
+    h2[("Base de datos H2<br/>Uso actual en desarrollo y pruebas")]
+    postgres[("PostgreSQL<br/>Motor propuesto para producción")]
+
+    cliente -->|Interacción| navegador
+    navegador -->|HTTP / JSON<br/>API REST| api
+    api -->|JPA / Hibernate| h2
+    api -.->|Migración de producción propuesta| postgres
+
+    classDef actor fill:#243b63,color:#fff,stroke:#182b49,stroke-width:2px;
+    classDef app fill:#d9a2b0,color:#38252b,stroke:#956b76,stroke-width:2px;
+    classDef data fill:#d9b66f,color:#352b17,stroke:#92763c,stroke-width:2px;
+    classDef proposal fill:#f4f0e8,color:#555,stroke:#999,stroke-dasharray:5 5;
+    class cliente actor;
+    class navegador,api app;
+    class h2 data;
+    class postgres proposal;

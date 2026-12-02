@@ -1,0 +1,67 @@
+sequenceDiagram
+    autonumber
+    actor Cliente
+    participant UI as Interfaz web (referencia del prototipo Figma)
+    participant PC as PedidoController
+    participant GEH as GlobalExceptionHandler
+    participant PS as PedidoService
+    participant HR as HorarioEntregaRepository
+    participant PR as PedidoRepository
+    participant DB as Base de datos H2
+    participant EP as ApplicationEventPublisher
+
+    Cliente->>UI: Completa pedido y selecciona horario
+    UI->>PC: POST /api/pedidos (JSON)
+    PC->>PC: Validación @Valid
+    alt Datos inválidos
+        PC-->>GEH: MethodArgumentNotValidException
+        GEH-->>UI: HTTP 400 Bad Request
+    else Datos válidos
+        PC->>PS: crearPedido(pedido)
+        PS->>PS: Verifica detalles, cantidades y precios
+        PS->>HR: findById(horarioId)
+        HR->>DB: Consulta horario
+        DB-->>HR: Horario encontrado / no encontrado
+        alt Horario inexistente o regla inválida
+            PS-->>GEH: IllegalArgumentException
+            GEH-->>UI: HTTP 422 Unprocessable Entity
+        else Horario existente
+            PS->>PS: Verifica activo y mínimo 2 horas
+            PS->>PR: contarPedidosActivos(horarioId, estados)
+            PR->>DB: Cuenta pedidos pendientes/confirmados
+            DB-->>PR: Cantidad de pedidos
+            alt Capacidad agotada o horario deshabilitado
+                PS-->>GEH: IllegalStateException
+                GEH-->>UI: HTTP 409 Conflict
+            else Hay cupo
+                PS->>PS: Calcula total y anticipo (50%)
+                PS->>PR: save(pedido)
+                PR->>DB: INSERT pedido y detalles
+                DB-->>PR: Pedido persistido
+                PR-->>PS: Pedido guardado
+                PS-->>PC: Pedido creado
+                PC-->>UI: HTTP 201 Created + JSON
+                UI-->>Cliente: Muestra confirmación de registro
+            end
+        end
+    end
+
+    opt Confirmación posterior de pedido pendiente
+        Cliente->>UI: Solicita confirmar pedido
+        UI->>PC: PUT /api/pedidos/{id}/confirmar
+        PC->>PS: confirmarPedido(id)
+        PS->>PR: findById(id)
+        PR->>DB: Consulta pedido
+        DB-->>PR: Pedido encontrado
+        alt Pedido pendiente
+            PS->>PR: save(estado = CONFIRMADO)
+            PR->>DB: UPDATE pedido
+            DB-->>PR: Pedido actualizado
+            PS->>EP: publishEvent(PedidoConfirmadoEvent)
+            PS-->>PC: Pedido confirmado
+            PC-->>UI: HTTP 200 OK
+        else Pedido inexistente o no pendiente
+            PS-->>GEH: Excepción de regla de negocio
+            GEH-->>UI: HTTP 422 o 409
+        end
+    end

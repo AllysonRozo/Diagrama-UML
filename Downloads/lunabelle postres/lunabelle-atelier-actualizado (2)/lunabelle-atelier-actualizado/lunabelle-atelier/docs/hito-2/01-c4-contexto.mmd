@@ -1,0 +1,16 @@
+flowchart TB
+    cliente["Cliente<br/>Consulta el catálogo y realiza pedidos"]
+    admin["Administrador<br/>Gestiona productos y pedidos"]
+    sistema["Lunabelle Atelier<br/>Sistema web de gestión de repostería"]
+    correo["Servicio de correo electrónico<br/>(integración propuesta, no implementada)"]
+
+    cliente -->|Consulta y registra pedidos| sistema
+    admin -->|Administra productos y pedidos| sistema
+    sistema -.->|Notificaciones futuras| correo
+
+    classDef person fill:#243b63,color:#fff,stroke:#182b49,stroke-width:2px;
+    classDef system fill:#d9a2b0,color:#38252b,stroke:#956b76,stroke-width:2px;
+    classDef external fill:#e8e8e8,color:#333,stroke:#888,stroke-dasharray:5 5;
+    class cliente,admin person;
+    class sistema system;
+    class correo external;
